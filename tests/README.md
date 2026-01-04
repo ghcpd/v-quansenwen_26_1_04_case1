@@ -88,6 +88,21 @@ After fixing the bug, both browsers should:
 3. Provide smooth scrolling behavior
 4. Work consistently across all major browsers
 
+### Post-Fix Verification Steps
+
+1. Open `src/index.html` in **Chrome** and **Firefox**.
+2. Resize the browser to ~800px height so the form area is scrollable.
+3. Click "Add Text Field" repeatedly (8-10 times): the view should auto-scroll to each new field in both browsers.
+4. Drag an existing field and drop it at a different position. Verify the order updates immediately and persists (check the counter and visually confirm placement).
+5. Test rapid additions (click multiple times quickly) and confirm the auto-scroll is applied reliably.
+6. Check the browser console for a short initialization log that indicates feature detection results (optional).
+
+**Note:** The underlying changes are:
+- Scroll fallback via `scrollIntoView()` when `scrollIntoViewIfNeeded()` is not present
+- DataTransfer uses `text/plain` for portability across browser implementations
+
+These are minimal, standards-compliant fixes that preserve behavior while improving cross-browser reliability.
+
 ### Additional Test Cases
 
 - Test with different viewport heights (mobile, tablet, desktop)

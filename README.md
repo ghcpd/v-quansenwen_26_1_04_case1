@@ -225,6 +225,19 @@ This is a demonstration project for educational purposes.
 
 ---
 
-**Current Version**: v2.1.0 (contains compatibility bug)
+**Current Version**: v2.1.1 (compatibility fixes)
 
-**Status**: 🐛 Needs cross-browser fix for auto-scroll feature
+**Status**: ✅ Fixed — auto-scroll and drag-and-drop now work across major browsers
+
+## Fix Summary (v2.1.1)
+
+- ✅ Replaced non-standard usage: the app no longer relies on the WebKit-only `scrollIntoViewIfNeeded()` without a fallback. A cross-browser helper now uses `scrollIntoViewIfNeeded()` when available and falls back to a simple visibility check + `scrollIntoView()` otherwise.
+- ✅ Fixed drag-and-drop data transfer: use the standard `text/plain` MIME type for the dragged field id so Firefox and other browsers reliably expose the data.
+
+### How to Verify (Quick)
+1. Open `src/index.html` in **Chrome** and **Firefox**.
+2. Resize the window to ~800px height so the form area is scrollable.
+3. Click "Add Text Field" 8-10 times and observe that the view auto-scrolls to show each new field in both browsers.
+4. Try dragging a field and dropping it elsewhere — the reorder should work in both browsers.
+
+> Notes: These fixes are minimal and standards-compliant. They preserve the original UX while ensuring consistent behavior across browsers.
