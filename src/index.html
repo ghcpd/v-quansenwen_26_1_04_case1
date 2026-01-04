@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FormCraft - Dynamic Form Builder</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎨 FormCraft</h1>
+            <p class="subtitle">Build your custom forms with drag & drop</p>
+        </header>
+
+        <div class="toolbar">
+            <button id="addTextField" class="btn btn-primary">
+                <span class="icon">📝</span> Add Text Field
+            </button>
+            <button id="addEmailField" class="btn btn-primary">
+                <span class="icon">✉️</span> Add Email Field
+            </button>
+            <button id="addTextarea" class="btn btn-primary">
+                <span class="icon">📄</span> Add Textarea
+            </button>
+            <button id="addCheckbox" class="btn btn-primary">
+                <span class="icon">☑️</span> Add Checkbox
+            </button>
+            <button id="clearForm" class="btn btn-danger">
+                <span class="icon">🗑️</span> Clear All
+            </button>
+        </div>
+
+        <div class="main-content">
+            <div class="form-builder">
+                <div class="form-preview" id="formPreview">
+                    <h2>Form Preview</h2>
+                    <div id="formFields" class="form-fields">
+                        <div class="empty-state">
+                            <p>👆 Click buttons above to add form fields</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="info-panel">
+                    <h3>📊 Form Stats</h3>
+                    <div class="stat-item">
+                        <span class="stat-label">Total Fields:</span>
+                        <span class="stat-value" id="fieldCount">0</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Last Added:</span>
+                        <span class="stat-value" id="lastAdded">None</span>
+                    </div>
+                </div>
+
+                <div class="help-panel">
+                    <h3>💡 Tips</h3>
+                    <ul>
+                        <li>Click any field to edit its label</li>
+                        <li>Use the × button to remove fields</li>
+                        <li>Drag fields to reorder them</li>
+                        <li>Form auto-saves to browser storage</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
