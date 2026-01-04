@@ -71,6 +71,9 @@ class FormBuilder {
                 // It provides smoother UX by only scrolling when necessary
                 if (newElement.scrollIntoViewIfNeeded) {
                     newElement.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
+                } else {
+                    // Fallback for browsers that don't support scrollIntoViewIfNeeded (e.g., Firefox)
+                    newElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
                 }
             }
         }, 100);

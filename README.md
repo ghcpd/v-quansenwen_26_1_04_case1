@@ -36,7 +36,7 @@ xdg-open src/index.html
 
 Or simply double-click `src/index.html` in your file explorer.
 
-## The Bug 🐛
+## The Bug 🐛 (FIXED)
 
 ### Expected Behavior
 
@@ -48,7 +48,7 @@ When a user adds a new form field (by clicking any of the "Add..." buttons):
 
 This provides excellent UX by ensuring users always see the results of their actions, especially when the form becomes scrollable.
 
-### Actual Behavior
+### Previous Behavior (Before Fix)
 
 **Browser A (Chrome, Safari, Edge):** ✅ **Works as expected**
 - Auto-scroll feature works perfectly
@@ -61,6 +61,13 @@ This provides excellent UX by ensuring users always see the results of their act
 - Users must manually scroll down to see newly added fields
 - This creates confusion—users may think the button is broken
 - No error messages appear in the console
+
+### Current Behavior (After Fix)
+
+**All Browsers (Chrome, Safari, Edge, Firefox):** ✅ **Works as expected**
+- Auto-scroll feature works perfectly in all modern browsers
+- Newly added fields are always visible
+- Smooth, intuitive user experience across all platforms
 
 ### Why This Matters
 
@@ -77,23 +84,24 @@ This is a **silent failure** that degrades user experience without providing any
 | Chrome | 90+ | ✅ Works | ✅ Fully Functional |
 | Safari | 14+ | ✅ Works | ✅ Fully Functional |
 | Edge | 90+ | ✅ Works | ✅ Fully Functional |
-| Firefox | All versions | ❌ Fails | ⚠️ Degraded UX |
+| Firefox | All versions | ✅ Works | ✅ Fully Functional |
 | Opera | 76+ | ✅ Works | ✅ Fully Functional |
 
 ## Steps to Reproduce
 
 ### Quick Test
 
-1. Open `src/index.html` in **Chrome** (or Safari/Edge)
+1. Open `src/index.html` in **any modern browser** (Chrome, Firefox, Safari, Edge)
 2. Resize browser window to ~800px height
 3. Click "Add Text Field" 10 times rapidly
 4. **Observe**: The view automatically scrolls to show each new field ✅
 
-5. Open the same file in **Firefox**
-6. Resize browser window to ~800px height
-7. Click "Add Text Field" 10 times rapidly
-8. **Observe**: New fields are added but view doesn't scroll ❌
-9. Manually scroll down to see the fields that were added
+### Verification Test
+
+1. Open the same file in **Firefox** (previously failing browser)
+2. Resize browser window to ~800px height
+3. Click "Add Text Field" 10 times rapidly
+4. **Observe**: The view automatically scrolls to show each new field ✅ (now works!)
 
 ### Detailed Test
 
@@ -150,7 +158,34 @@ if (newElement.scrollIntoViewIfNeeded) {
 
 But when the condition is false (Firefox), **nothing happens**—no fallback is provided. This is the critical mistake.
 
-## Hints for Fixing
+## The Fix Applied
+
+### Solution
+
+Added a fallback to the standard `scrollIntoView()` API for browsers that don't support `scrollIntoViewIfNeeded()`:
+
+```javascript
+// Fixed code in app.js
+if (newElement.scrollIntoViewIfNeeded) {
+    newElement.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
+} else {
+    // Fallback for browsers that don't support scrollIntoViewIfNeeded (e.g., Firefox)
+    newElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+```
+
+### Why This Works
+
+- `scrollIntoView()` is a **standard Web API** supported in all modern browsers
+- The `{ behavior: 'smooth', block: 'nearest' }` options provide similar UX to `scrollIntoViewIfNeeded()`
+- While `scrollIntoView()` always scrolls (even if already visible), this is acceptable for the fallback
+- The fix maintains the smooth scrolling behavior and visual feedback
+
+### Testing the Fix
+
+1. **Before Fix**: Firefox users had to manually scroll to see new fields
+2. **After Fix**: Firefox users now see automatic scrolling just like other browsers
+3. **No Regressions**: Chrome/Safari/Edge continue to work as before
 
 🤔 **Consider these questions:**
 
@@ -189,7 +224,7 @@ issue_project/
 - ✅ Real-time field counter
 - ✅ Visual feedback (highlight animation)
 - ✅ Responsive design
-- ⚠️ Auto-scroll to new fields (Chrome/Safari only)
+- ✅ Auto-scroll to new fields (all browsers)
 
 ## Technologies Used
 
@@ -225,6 +260,6 @@ This is a demonstration project for educational purposes.
 
 ---
 
-**Current Version**: v2.1.0 (contains compatibility bug)
+**Current Version**: v2.1.1 (compatibility fix applied)
 
-**Status**: 🐛 Needs cross-browser fix for auto-scroll feature
+**Status**: ✅ Cross-browser compatible
