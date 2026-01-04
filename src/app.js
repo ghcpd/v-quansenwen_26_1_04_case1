@@ -62,15 +62,23 @@ class FormBuilder {
         this.updateStats(field.label);
         
         // OPTIMIZATION: Auto-scroll to newly added field for better UX
-        // Using scrollIntoViewIfNeeded() instead of scrollIntoView()
-        // This only scrolls if the element is not already visible
+        // Prefer WebKit-specific scrollIntoViewIfNeeded when available,
+        // but always provide a standards-compliant fallback for Firefox.
         setTimeout(() => {
             const newElement = document.querySelector(`[data-field-id="${field.id}"]`);
             if (newElement) {
-                // scrollIntoViewIfNeeded is a WebKit-specific optimization
-                // It provides smoother UX by only scrolling when necessary
+                // Use optimized WebKit method when present
                 if (newElement.scrollIntoViewIfNeeded) {
                     newElement.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
+                } else if (typeof newElement.scrollIntoView === 'function') {
+                    // Standards-compliant fallback supported by all major browsers (including Firefox)
+                    // Use options when available; fall back to legacy call if it throws.
+                    try {
+                        newElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    } catch (err) {
+                        // Some very old engines don't accept the options object — use legacy boolean arg
+                        newElement.scrollIntoView(true);
+                    }
                 }
             }
         }, 100);

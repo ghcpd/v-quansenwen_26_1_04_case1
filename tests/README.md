@@ -1,5 +1,7 @@
 # Browser Compatibility Test Guide
 
+**Status:** Fixed in v2.1.1 — auto-scroll now works in Firefox and other major browsers.
+
 ## Bug Reproduction Steps
 
 ### Prerequisites
