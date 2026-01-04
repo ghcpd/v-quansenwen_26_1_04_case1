@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>FormCraft — Auto-scroll smoke test</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <style>
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; padding: 18px; }
+    header { margin-bottom: 12px; }
+    iframe { width: 100%; height: 420px; border: 1px solid #ddd; border-radius: 8px; }
+    .result { margin-top: 12px; padding: 12px; border-radius: 8px; }
+    .pass { background: #ecfccb; border: 1px solid #a3e635; color: #153e03; }
+    .fail { background: #ffe4e6; border: 1px solid #fb7185; color: #7f1d1d; }
+    pre { background: #0f172a; color: #e6eef8; padding: 12px; border-radius: 6px; overflow:auto }
+    .note { color: #475569; font-size: 0.95rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Automated smoke-test — auto-scroll</h1>
+    <p class="note">Opens the app in an iframe, programmatically adds fields and asserts the last-added field is visible inside the scroll container.</p>
+  </header>
+
+  <iframe id="appFrame" src="../src/index.html" title="FormCraft app"></iframe>
+
+  <div id="out" class="result" aria-live="polite">Running test…</div>
+
+  <script>
+    const out = document.getElementById('out');
+    const frame = document.getElementById('appFrame');
+
+    function logPass(msg) {
+      out.className = 'result pass';
+      out.textContent = 'PASS — ' + msg;
+      console.log('AUTO-TEST: PASS —', msg);
+    }
+
+    function logFail(msg) {
+      out.className = 'result fail';
+      out.textContent = 'FAIL — ' + msg;
+      console.error('AUTO-TEST: FAIL —', msg);
+    }
+
+    frame.addEventListener('load', () => {
+      const win = frame.contentWindow;
+      const doc = frame.contentDocument;
+      try {
+        const btn = doc.getElementById('addTextField');
+        const container = doc.getElementById('formFields');
+        if (!btn || !container) throw new Error('App not loaded correctly in iframe');
+
+        // Add multiple fields quickly
+        const TIMES = 12;
+        for (let i = 0; i < TIMES; i++) {
+          setTimeout(() => btn.click(), i * 50);
+        }
+
+        // After additions settle, verify last field is visible
+        setTimeout(() => {
+          const items = container.querySelectorAll('[data-field-id]');
+          const last = items[items.length - 1];
+          if (!last) return logFail('No fields found after additions');
+
+          const elRect = last.getBoundingClientRect();
+          const contRect = container.getBoundingClientRect();
+
+          const fullyVisible = elRect.top >= contRect.top - 1 && elRect.bottom <= contRect.bottom + 1;
+
+          if (fullyVisible) {
+            logPass('Last-added field is visible inside the scroll container');
+          } else {
+            // Emit debugging details to help triage
+            const details = {
+              elRect: Math.round(elRect.top) + '->' + Math.round(elRect.bottom),
+              contRect: Math.round(contRect.top) + '->' + Math.round(contRect.bottom),
+              items: items.length
+            };
+            logFail('Last-added field is NOT visible — ' + JSON.stringify(details));
+          }
+        }, TIMES * 60 + 300);
+
+      } catch (err) {
+        logFail(err.message || String(err));
+      }
+    });
+  </script>
+
+  <section style="margin-top:18px">
+    <h3>How to run</h3>
+    <ol>
+      <li>Open this file in the SAME browser you want to test (double-click tests/auto_scroll.html).</li>
+      <li>The test will load the app in the iframe and run automatically; look for PASS/FAIL message and console logs.</li>
+      <li>Expected: <strong>PASS</strong> in both Chrome and Firefox.</li>
+    </ol>
+    <p class="note">If running from the file system causes iframe issues, serve the repository with a static server (e.g. <code>python -m http.server</code> from the project root) and open <code>http://localhost:8000/tests/auto_scroll.html</code>.</p>
+  </section>
+</body>
+</html>
