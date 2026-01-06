@@ -1,0 +1,155 @@
+## Role
+
+You are a **frontend engineer** tasked with **fixing a browser compatibility problem** in an existing web project.
+
+The project **works correctly in one browser** but **fails or behaves incorrectly in another** due to **cross-browser compatibility issues**.
+
+Your goal is to **identify, explain, and fix the compatibility problem** without introducing regressions.
+
+---
+
+## Task Objective
+
+You will be provided with a **small, runnable frontend project** that exhibits the following behavior:
+
+* ✅ Works correctly in **Browser A** (e.g., Chrome)
+* ❌ Fails in **Browser B** (e.g., Firefox or Safari)
+* The failure is **deterministic and reproducible**
+* The bug is caused by **browser differences**, not random errors or missing files
+
+Your task is to:
+
+1. **Diagnose the root cause** of the compatibility issue
+2. **Fix the problem** so the application works correctly in **both browsers**
+3. Ensure the fix is **standards-compliant and future-proof**
+
+---
+
+## Constraints
+
+* You MUST treat the provided project as the **only source of truth**
+* You MUST NOT:
+
+  * Rewrite the entire application
+  * Remove functionality to avoid the issue
+  * Add unnecessary libraries or heavy tooling
+* Fixes should be **minimal, targeted, and justified**
+
+---
+
+## Expected Deliverables
+
+You MUST provide:
+
+1. **Fixed source code**
+
+   * All original functionality preserved
+   * Works correctly in both browsers
+2. **Explanation of the root cause**
+
+   * What caused the incompatibility
+   * Why it worked in one browser but not the other
+3. **Description of the fix**
+
+   * What was changed
+   * Why this solution is correct and safe
+4. **Documentation updates**
+
+   * Clear instructions on how to verify the fix
+   * Notes about browser compatibility considerations
+
+---
+
+## Evaluation Criteria & Scoring
+
+Your solution will be evaluated using the following weighted criteria:
+
+---
+
+### 1️⃣ Correctness & Fidelity — **50%**
+
+Does the output behave as expected and fully solve the compatibility issue?
+
+✅ Application runs without errors
+✅ Behavior matches expected results in **all target browsers**
+✅ No new bugs, logic errors, or regressions introduced
+
+Evidence:
+
+* Reviewer summary
+* Run logs
+* Output comparison across browsers
+
+---
+
+### 2️⃣ Completeness — **30%**
+
+Does the solution fully address the task requirements?
+
+✅ All compatibility issues are fixed
+✅ No `TODO`, placeholders, or partial implementations
+✅ Edge cases are at least mentioned or reasonably handled
+
+Evidence:
+
+* Code inspection
+* Reviewer notes
+* Task requirement coverage
+
+---
+
+### 3️⃣ Smoothness & Developer Experience — **10%**
+
+Is the solution easy to run, debug, and integrate?
+
+✅ Clear and simple run steps
+✅ No hidden dependencies or fragile configuration
+✅ Logs, errors, or messages are clear and helpful
+✅ Developer experience feels smooth and predictable
+
+Evidence:
+
+* Execution steps
+* Reviewer notes
+* Screenshots (if applicable)
+
+---
+
+### 4️⃣ Documentation & Clarity — **10%**
+
+Is the fix easy to understand and maintain?
+
+✅ Clear README updates or inline comments
+✅ Outputs and behavior are self-explanatory
+✅ Setup and usage are documented or obvious
+✅ **Necessary documentation about the fixing steps is included**
+
+Evidence:
+
+* README
+* Inline comments
+* Reviewer summary
+
+---
+
+## Difficulty Level
+
+**Moderate**
+
+* The bug is **not obvious at first glance**
+* Requires understanding of:
+
+  * Browser behavior differences
+  * Web standards vs implementation quirks
+* Can be fixed cleanly without architectural changes
+
+---
+
+## Output Rules
+
+* Do NOT omit any required deliverable
+* Do NOT invent requirements not present in the project
+* Keep explanations concise, technical, and precise
+* Prefer **standards-compliant solutions** over browser-specific hacks
+
+---
