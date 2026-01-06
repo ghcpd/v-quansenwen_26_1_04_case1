@@ -88,6 +88,8 @@ After fixing the bug, both browsers should:
 3. Provide smooth scrolling behavior
 4. Work consistently across all major browsers
 
+Automated check: a smoke-test is provided at `tests/auto_scroll.html` — open it in the same browser to run a quick PASS/FAIL verification (also emits console details).
+
 ### Additional Test Cases
 
 - Test with different viewport heights (mobile, tablet, desktop)

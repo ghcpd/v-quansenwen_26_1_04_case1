@@ -61,17 +61,14 @@ class FormBuilder {
         this.render();
         this.updateStats(field.label);
         
-        // OPTIMIZATION: Auto-scroll to newly added field for better UX
-        // Using scrollIntoViewIfNeeded() instead of scrollIntoView()
-        // This only scrolls if the element is not already visible
+        // Auto-scroll to the newly added field (cross-browser, with safe fallbacks)
+        // - Prefer the original (non-standard) convenience method when available
+        // - Otherwise use the standard scrollIntoView(options)
+        // - If options are unsupported, perform a minimal manual scroll on the container
         setTimeout(() => {
             const newElement = document.querySelector(`[data-field-id="${field.id}"]`);
             if (newElement) {
-                // scrollIntoViewIfNeeded is a WebKit-specific optimization
-                // It provides smoother UX by only scrolling when necessary
-                if (newElement.scrollIntoViewIfNeeded) {
-                    newElement.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
-                }
+                this._scrollElementIntoViewIfNeeded(newElement);
             }
         }, 100);
     }
@@ -223,6 +220,69 @@ class FormBuilder {
             this.lastAddedElement.textContent = lastAddedLabel;
         } else if (this.fields.length === 0) {
             this.lastAddedElement.textContent = 'None';
+        }
+    }
+
+    /**
+     * Cross‑browser "scroll into view if needed" helper
+     * - Uses scrollIntoViewIfNeeded when present (legacy WebKit convenience)
+     * - Falls back to the standard Element.scrollIntoView(options)
+     * - If options aren't supported, performs a minimal manual scroll on the
+     *   scrollable container so behavior matches "nearest" semantics.
+     */
+    _scrollElementIntoViewIfNeeded(el) {
+        if (!el) return;
+
+        // 1) Non-standard convenience (WebKit)
+        if (typeof el.scrollIntoViewIfNeeded === 'function') {
+            try {
+                el.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
+                return;
+            } catch (e) {
+                // fall through to standard path
+            }
+        }
+
+        // 2) Standard API with options
+        if (typeof el.scrollIntoView === 'function') {
+            try {
+                el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' });
+                return;
+            } catch (e) {
+                // Some engines may not accept the options object — fall through
+            }
+        }
+
+        // 3) Manual fallback: scroll the nearest scrollable ancestor minimally
+        const container = this.formFieldsContainer || el.parentElement;
+        if (!container) return;
+
+        const elRect = el.getBoundingClientRect();
+        const containerRect = container.getBoundingClientRect();
+
+        // If fully visible within the container, do nothing
+        if (elRect.top >= containerRect.top && elRect.bottom <= containerRect.bottom) {
+            return;
+        }
+
+        // Compute the minimal scroll offset to bring element into view (nearest)
+        const distanceAbove = elRect.top - containerRect.top;
+        const distanceBelow = elRect.bottom - containerRect.bottom;
+        let targetScrollTop = container.scrollTop;
+
+        if (distanceAbove < 0) {
+            // element is above the viewport
+            targetScrollTop += distanceAbove;
+        } else if (distanceBelow > 0) {
+            // element is below the viewport
+            targetScrollTop += Math.min(distanceBelow, distanceBelow - (container.clientHeight - elRect.height));
+        }
+
+        // Use smooth scroll when available
+        try {
+            container.scrollTo({ top: Math.max(0, Math.round(targetScrollTop)), behavior: 'smooth' });
+        } catch (err) {
+            container.scrollTop = Math.max(0, Math.round(targetScrollTop));
         }
     }
 

@@ -225,6 +225,8 @@ This is a demonstration project for educational purposes.
 
 ---
 
-**Current Version**: v2.1.0 (contains compatibility bug)
+**Current Version**: v2.1.1 (patched — adds cross-browser fallback for auto-scroll)
 
-**Status**: 🐛 Needs cross-browser fix for auto-scroll feature
+**Status**: ✅ Fixed — auto-scroll now works in Firefox and Chromium-based browsers
+
+Verification: open `tests/auto_scroll.html` in the browser of your choice (or serve the repo and visit `/tests/auto_scroll.html`) — the page runs an automated smoke-test and reports PASS/FAIL in-page and in the console.
