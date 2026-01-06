@@ -225,6 +225,6 @@ This is a demonstration project for educational purposes.
 
 ---
 
-**Current Version**: v2.1.0 (contains compatibility bug)
+**Current Version**: v2.1.1
 
-**Status**: 🐛 Needs cross-browser fix for auto-scroll feature
+**Status**: ✅ Fixed — auto-scroll now works across major browsers (includes Firefox fallback for scroll behavior)
