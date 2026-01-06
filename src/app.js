@@ -67,11 +67,9 @@ class FormBuilder {
         setTimeout(() => {
             const newElement = document.querySelector(`[data-field-id="${field.id}"]`);
             if (newElement) {
-                // scrollIntoViewIfNeeded is a WebKit-specific optimization
-                // It provides smoother UX by only scrolling when necessary
-                if (newElement.scrollIntoViewIfNeeded) {
-                    newElement.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
-                }
+                // Use a cross-browser helper which prefers scrollIntoViewIfNeeded when available
+                // and otherwise does a visibility check + standard scrollIntoView() fallback.
+                this.scrollIntoViewIfNeeded(newElement, { behavior: 'smooth', block: 'nearest' });
             }
         }, 100);
     }
@@ -176,7 +174,8 @@ class FormBuilder {
         fieldDiv.addEventListener('dragstart', (e) => {
             e.dataTransfer.effectAllowed = 'move';
             e.dataTransfer.setData('text/html', fieldDiv.innerHTML);
-            e.dataTransfer.setData('fieldId', field.id);
+            // Use the standard 'text/plain' MIME type so Firefox and other browsers reliably expose the data
+            e.dataTransfer.setData('text/plain', field.id);
             fieldDiv.classList.add('dragging');
         });
         
@@ -191,7 +190,8 @@ class FormBuilder {
         
         fieldDiv.addEventListener('drop', (e) => {
             e.preventDefault();
-            const draggedFieldId = e.dataTransfer.getData('fieldId');
+            // Read the field id from the standard 'text/plain' type (works across browsers)
+            const draggedFieldId = e.dataTransfer.getData('text/plain');
             if (draggedFieldId && draggedFieldId !== field.id) {
                 this.reorderFields(draggedFieldId, field.id);
             }
@@ -223,6 +223,28 @@ class FormBuilder {
             this.lastAddedElement.textContent = lastAddedLabel;
         } else if (this.fields.length === 0) {
             this.lastAddedElement.textContent = 'None';
+        }
+    }
+
+    // Cross-browser helper: prefer scrollIntoViewIfNeeded (WebKit), otherwise do a visibility check
+    // and call the standard scrollIntoView() only when the element is not fully visible.
+    scrollIntoViewIfNeeded(el, options = {}) {
+        try {
+            if (typeof el.scrollIntoViewIfNeeded === 'function') {
+                el.scrollIntoViewIfNeeded(options);
+                return;
+            }
+
+            const rect = el.getBoundingClientRect();
+            const viewHeight = Math.max(document.documentElement.clientHeight, window.innerHeight || 0);
+            const isFullyVisible = rect.top >= 0 && rect.bottom <= viewHeight;
+
+            if (!isFullyVisible) {
+                el.scrollIntoView({ behavior: options.behavior || 'auto', block: options.block || 'nearest' });
+            }
+        } catch (e) {
+            // If anything goes wrong, fall back to the standard behavior
+            try { el.scrollIntoView({ behavior: options.behavior || 'auto', block: options.block || 'nearest' }); } catch (err) { /* ignore */ }
         }
     }
 
