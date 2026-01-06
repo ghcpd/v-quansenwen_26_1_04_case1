@@ -1,10 +1,10 @@
 /**
  * FormCraft - Dynamic Form Builder
  * 
- * Recent Optimization (v2.1.0):
- * - Replaced scrollIntoView() with scrollIntoViewIfNeeded() for better UX
- * - This provides smoother scrolling behavior and only scrolls when necessary
- * - Performance improvement: reduces unnecessary scroll operations
+ * Version 2.2.0 - Browser Compatibility Fix:
+ * - Fixed auto-scroll feature to work in all modern browsers
+ * - Replaced scrollIntoViewIfNeeded() (WebKit-only) with scrollIntoView() (standards-compliant)
+ * - Now provides consistent smooth scrolling behavior across Chrome, Firefox, Safari, and Edge
  */
 
 class FormBuilder {
@@ -61,17 +61,15 @@ class FormBuilder {
         this.render();
         this.updateStats(field.label);
         
-        // OPTIMIZATION: Auto-scroll to newly added field for better UX
-        // Using scrollIntoViewIfNeeded() instead of scrollIntoView()
-        // This only scrolls if the element is not already visible
+        // Auto-scroll to newly added field for better UX
+        // Using the standards-compliant scrollIntoView() method
+        // This works consistently across all modern browsers (Chrome, Firefox, Safari, Edge)
         setTimeout(() => {
             const newElement = document.querySelector(`[data-field-id="${field.id}"]`);
             if (newElement) {
-                // scrollIntoViewIfNeeded is a WebKit-specific optimization
-                // It provides smoother UX by only scrolling when necessary
-                if (newElement.scrollIntoViewIfNeeded) {
-                    newElement.scrollIntoViewIfNeeded({ behavior: 'smooth', block: 'nearest' });
-                }
+                // scrollIntoView() is a standard DOM API supported by all modern browsers
+                // The { behavior: 'smooth', block: 'nearest' } options provide smooth scrolling
+                newElement.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
         }, 100);
     }
@@ -262,6 +260,6 @@ document.addEventListener('DOMContentLoaded', () => {
     // Display browser info for debugging
     console.log('FormCraft v2.1.0 initialized');
     console.log('Browser:', navigator.userAgent);
-    console.log('scrollIntoViewIfNeeded support:', 
-        typeof Element.prototype.scrollIntoViewIfNeeded !== 'undefined');
+    console.log('scrollIntoView support:', 
+        typeof Element.prototype.scrollIntoView !== 'undefined');
 });
